@@ -562,11 +562,12 @@ fun Navigations(
                 it.arguments?.getString(DashboardSubScreen.TeacherAddLessonScreenFLow.COURSE_NAME) ?: ""
             val lessonId =
                 it.arguments?.getString(DashboardSubScreen.TeacherAddLessonScreenFLow.LESSON_ID) ?: ""
+            val isEdit = (lessonId.toIntOrNull() ?: 0) > 0
             dashboardViewModel.toolBarViewModel.updateToolBar(
                 showToolbar = true,
                 showBackImage = true,
                 showBackText = true,
-                backHeading = "New Lecture Notes",
+                backHeading = if(isEdit) "Edit Lecture Notes" else "New Lecture Notes",
                 subHeading = "Course: ${courseCode}${courseTitle}"
             )
 

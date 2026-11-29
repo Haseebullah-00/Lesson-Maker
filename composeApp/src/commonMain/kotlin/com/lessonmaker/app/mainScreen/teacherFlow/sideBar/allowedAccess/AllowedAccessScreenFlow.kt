@@ -144,12 +144,14 @@ private fun AllowedStudentCard(student: AllowedCourseAccessData?, onRevoke: () -
 
             Spacer(modifier = Modifier.height(3.dp))
             Text(student?.aridNo?:"", color = loginTabUnselectedTxtClr, style = TextSize12().Regular())
+            Spacer(modifier = Modifier.height(3.dp))
+
+            Text(student?.courseName?:"", color = fieldCursor, style = TextSize13().semiBold())
 
 
         }
         Column(){
-            Text(student?.courseName?:"", color = fieldCursor, style = TextSize13().semiBold())
-            Spacer(modifier = Modifier.height(3.dp))
+
             Text(
                 text = "Revoke Access",
                 color = REdF14336,

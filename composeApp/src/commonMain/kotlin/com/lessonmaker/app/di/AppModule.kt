@@ -7,6 +7,7 @@ import com.russhwolf.settings.Settings
 import com.lessonmaker.app.mainScreen.DashboardViewModel
 import com.lessonmaker.app.mainScreen.studentFlow.editAccess.StudentEditAccessVM
 import com.lessonmaker.app.mainScreen.studentFlow.editAccess.lessons.StudentEditCourseLessonVM
+import com.lessonmaker.app.mainScreen.studentFlow.editAccess.lessons.editLesson.StudentEditLessonVM
 import com.lessonmaker.app.mainScreen.studentFlow.myCourses.StudentMyCoursesVM
 import com.lessonmaker.app.mainScreen.studentFlow.myCourses.lessons.StudentLessonVM
 import com.lessonmaker.app.mainScreen.studentFlow.myCourses.lessons.lessonContent.StudentLessonContentVM
@@ -16,6 +17,7 @@ import com.lessonmaker.app.mainScreen.teacherFlow.myCourses.lessons.addLesson.Te
 import com.lessonmaker.app.mainScreen.teacherFlow.sideBar.allowAccess.AllowAccessVM
 import com.lessonmaker.app.mainScreen.teacherFlow.sideBar.allowedAccess.AllowedAccessVM
 import com.lessonmaker.app.mainScreen.teacherFlow.sideBar.archived.TeacherArchivedCoursesVM
+import com.lessonmaker.app.mainScreen.teacherFlow.sideBar.colleaguesCourses.addColleaguesCourses.AddColleaguesCoursesVM
 import com.lessonmaker.app.network.ApiService
 import com.lessonmaker.app.network.provideHttpClient
 import com.picket.app.authFlow.screen.login.DataCellLoginVm
@@ -58,11 +60,13 @@ val appModule = module {
     viewModelOf(:: AllowedAccessVM)
     viewModelOf(::StudentEditAccessVM)
     viewModelOf(::StudentEditCourseLessonVM)
+    viewModelOf(::AddColleaguesCoursesVM)
 
 
     viewModelOf(::StudentMyCoursesVM)
     viewModelOf(::StudentLessonVM)
     viewModelOf(::StudentLessonContentVM)
+    viewModelOf(::StudentEditLessonVM)
 
 }
 val authModule = module {

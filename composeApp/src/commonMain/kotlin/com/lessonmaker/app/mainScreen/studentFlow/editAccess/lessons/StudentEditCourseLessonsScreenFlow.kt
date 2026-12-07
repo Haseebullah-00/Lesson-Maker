@@ -163,7 +163,9 @@ fun StudentEditCourseLessonsScreenFlow(
                     items(lessons) { lesson ->
                         EditLessonCard(lesson) {
                             dashboardRoutes.invoke(
-                                DashboardSubScreen.StudentEditLessonScreenFlow.createRoute("${lesson?.lessonId?:0}", courseCode)
+                                DashboardSubScreen.StudentEditLessonScreenFlow.createRoute(lessonId = "${lesson?.lessonId?:0}", courseCode = courseCode,
+                                    courseName = courseName, teacherId = teacherId, teacherName = teacherName
+                                )
                             )
                         }
                     }

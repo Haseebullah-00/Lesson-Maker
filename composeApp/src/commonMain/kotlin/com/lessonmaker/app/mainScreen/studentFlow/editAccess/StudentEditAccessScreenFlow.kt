@@ -38,6 +38,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.lessonmaker.app.base.BaseListWithRefresh
 import com.lessonmaker.app.common.extensionFunctions.toDisplayDate
+import com.lessonmaker.app.common.extensionFunctions.toDisplayDateWithTime
 import com.lessonmaker.app.common.widgets.EmptyScreen
 import com.lessonmaker.app.mainScreen.DashboardViewModel
 import com.lessonmaker.app.mainScreen.studentFlow.EditRequestStatus
@@ -46,6 +47,7 @@ import com.lessonmaker.app.mainScreen.studentFlow.StudentEditRequest
 import com.lessonmaker.app.mainScreen.studentFlow.StudentEditStore
 import com.lessonmaker.app.mainScreen.teacherFlow.profile.InitialsAvatar
 import com.lessonmaker.app.models.student.editAccess.CourseAccessData
+import com.lessonmaker.app.models.student.editAccess.EditRequestData
 import com.lessonmaker.app.navigationControler.DashboardSubScreen
 import com.lessonmaker.app.theme.BackgorundColor
 import com.lessonmaker.app.theme.Regular
@@ -68,6 +70,7 @@ import com.lessonmaker.app.theme.statusPendingBg
 import com.lessonmaker.app.theme.statusPendingText
 import com.lessonmaker.app.theme.statusRejectedBg
 import com.lessonmaker.app.theme.statusRejectedText
+import io.ktor.client.request.request
 import lessonmaker.composeapp.generated.resources.Res
 import lessonmaker.composeapp.generated.resources.ic_empty_courses
 import lessonmaker.composeapp.generated.resources.ic_next
@@ -84,8 +87,11 @@ fun StudentEditAccessScreenFlow(
     var tab by remember { mutableStateOf(0) }
     val studentId=dashboardViewModel.sharedPreferenceManager.getStudent()?.id?:0
     val editCoursesData by editAccessVM.courses.collectAsState()
+    val editRequestsData by editAccessVM.requests.collectAsState()
     LaunchedEffect(Unit){
         editAccessVM.getAllCourses(studentId = studentId)
+        editAccessVM.getAllRequests(studentId = studentId)
+
     }
 
     Column(
@@ -98,7 +104,8 @@ fun StudentEditAccessScreenFlow(
         EditAccessTabs(selected = tab,
             onSelect = {
             tab = it
-               // editAccessVM.getAllCourses(studentId = studentId)
+               editAccessVM.getAllCourses(studentId = studentId)
+                editAccessVM.getAllRequests(studentId = studentId)
 
             }
         )
@@ -140,12 +147,14 @@ fun StudentEditAccessScreenFlow(
                                 EditCourseCard(course) {
                                     dashboardRoutes.invoke(
                                         DashboardSubScreen.StudentEditCourseLessonsScreenFlow.createRoute(
-                                            "${course?.courseId?:0}", course?.courseName?:"", course?.courseName?:"",
+                                            "${course?.courseId?:0}", course?.courseCode?:"", course?.courseName?:"",
                                             teacherId = "${courseAccessData?.teacherId?:0}",
                                             teacherName = courseAccessData?.teacherName?:""
                                         )
                                     )
                                 }
+
+                                Spacer(modifier=Modifier.height(10.dp))
 
                             }
 
@@ -158,14 +167,47 @@ fun StudentEditAccessScreenFlow(
             }
         }
         else{
-            LazyColumn(
-                modifier = Modifier.weight(1f),
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                items(StudentEditStore.requests, key = { "r_${it.id}" }) { RequestCard(it) }
+            Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
+                BaseListWithRefresh(
+                    viewModel = editAccessVM,
+                    emptyView = {
+                        if (editAccessVM.showRequestsEmptyScreen) {
+                            EmptyScreen(
+                                emptyImage = Res.drawable.ic_empty_courses,
+                                message = "No Edit requests  yet",
+                                subHeading = " Requests will appear here once you send any edit request.",
+                                showHomeButton = false,
+                                imgModifier = Modifier.size(128.dp)
+                            ) {
+                                dashboardRoutes.invoke(DashboardSubScreen.LaunchHomeScreenFlow.route)
+                            }
+                        }
+                    },
+                    refreshCall = {
+                        editAccessVM.getAllRequests(studentId = studentId)
+                    }
+                ) {
+                    LazyColumn(
+                        modifier = Modifier,
+                        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        items(editRequestsData){ request ->
+                            RequestCard(request)
 
+                        }
+
+                    }
+                }
             }
+//            LazyColumn(
+//                modifier = Modifier.weight(1f),
+//                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),
+//                verticalArrangement = Arrangement.spacedBy(12.dp)
+//            ) {
+//                items(StudentEditStore.requests, key = { "r_${it.id}" }) { RequestCard(it) }
+//
+//            }
         }
 
     }
@@ -311,13 +353,27 @@ private fun EditCourseCard(course: CourseAccessData?, onClick: () -> Unit) {
 }
 
 @Composable
-private fun RequestCard(req: StudentEditRequest) {
+private fun RequestCard(req: EditRequestData?) {
+
     val shape = RoundedCornerShape(12.dp)
-    val (chipBg, chipText, label) = when (req.status) {
-        EditRequestStatus.Pending -> Triple(statusPendingBg, statusPendingText, "Pending")
-        EditRequestStatus.Approved -> Triple(statusApprovedBg, statusApprovedText, "Approved")
-        EditRequestStatus.Rejected -> Triple(statusRejectedBg, statusRejectedText, "Rejected")
+
+    val (chipBg, chipText, label) = when (req?.status?.trim() ?: "") {
+        "Pending" -> Triple(statusPendingBg, statusPendingText, "Pending")
+        "Approved" -> Triple(statusApprovedBg, statusApprovedText, "Approved")
+        "Rejected" -> Triple(statusRejectedBg, statusRejectedText, "Rejected")
+        else -> Triple(statusPendingBg, statusPendingText, req?.status ?: "")
     }
+
+    val infoText = when (req?.status?.trim() ?: "") {
+        "Approved" -> "Approved by ${req?.teacherName ?: ""} · ${req?.reviewedAt.toDisplayDateWithTime() ?: ""}"
+
+        "Pending" -> "Sent to ${req?.teacherName ?: ""} · ${req?.requestAt.toDisplayDateWithTime() ?: ""}"
+
+        "Rejected" -> "Rejected by ${req?.teacherName ?: ""} · ${req?.requestAt.toDisplayDateWithTime() ?: ""}"
+
+        else -> ""
+    }
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -325,27 +381,58 @@ private fun RequestCard(req: StudentEditRequest) {
             .border(1.dp, fieldBorder, shape)
             .padding(16.dp)
     ) {
+
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            CodeChip(req.code)
+            CodeChip(req?.courseCode ?: "")
+
             Box(
                 modifier = Modifier
                     .background(chipBg, RoundedCornerShape(6.dp))
                     .padding(horizontal = 8.dp, vertical = 3.dp)
-            ) { Text(text = label, color = chipText, style = TextSize12().semiBold()) }
+            ) {
+                Text(
+                    text = label,
+                    color = chipText,
+                    style = TextSize12().semiBold()
+                )
+            }
         }
+
         Spacer(Modifier.height(10.dp))
-        Text(text = req.lessonTitle, color = bgColor, style = TextSize14().bold())
+
+        Text(
+            text = req?.lessonTitle ?: "",
+            color = bgColor,
+            style = TextSize14().bold()
+        )
+
         Spacer(Modifier.height(4.dp))
-        Text(text = req.info, color = loginTabUnselectedTxtClr, style = TextSize12().Regular())
-        if (req.note.isNotBlank()) {
+
+        Text(
+            text = infoText,
+            color = loginTabUnselectedTxtClr,
+            style = TextSize12().Regular()
+        )
+
+        if (req?.status?.trim() == "Pending" || req?.status?.trim() == "Rejected") {
+
             Spacer(Modifier.height(6.dp))
+
             Text(
-                text = req.note,
-                color = if (req.status == EditRequestStatus.Rejected) statusRejectedText else loginTabUnselectedTxtClr,
+                text = if (req.status.trim() == "Rejected")
+                    "Reason: ${req.comment ?: ""}"
+                else
+                    "Waiting for approval..",
+
+                color = if (req.status.trim() == "Rejected")
+                    statusRejectedText
+                else
+                    loginTabUnselectedTxtClr,
+
                 style = TextSize12().Regular()
             )
         }

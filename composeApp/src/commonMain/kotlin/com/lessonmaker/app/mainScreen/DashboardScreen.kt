@@ -948,14 +948,17 @@ fun Navigations(
         composable(DashboardSubScreen.StudentEditLessonScreenFlow.BASE_ROUTE) {
             val lessonId = it.arguments?.getString(DashboardSubScreen.StudentEditLessonScreenFlow.LESSON_ID) ?: ""
             val code = it.arguments?.getString(DashboardSubScreen.StudentEditLessonScreenFlow.COURSE_CODE) ?: ""
-            val title = StudentDummyStore.lesson(lessonId)?.title ?: ""
+            val name = it.arguments?.getString(DashboardSubScreen.StudentEditLessonScreenFlow.COURSE_NAME) ?: ""
+            val teacherId = it.arguments?.getString(DashboardSubScreen.StudentEditLessonScreenFlow.TEACHER_ID) ?: ""
+            val editCourseTeacherName  = it.arguments?.getString(DashboardSubScreen.StudentEditLessonScreenFlow.TEACHER_NAME) ?: ""
+
             dashboardViewModel.toolBarViewModel.updateToolBar(
                 showToolbar = true, showBackImage = true, showBackText = true,
                 backHeading = "Edit Lesson",
-                subHeading = "$code · $title"
+                subHeading = "$code · $name"
             )
             dashboardViewModel.updateBottomNavigation(showBottomNavigation = false)
-            StudentEditLessonScreenFlow(lessonId, code, dashboardViewModel){
+            StudentEditLessonScreenFlow(lessonId = lessonId, courseCode = code, courseName = name, teacherId = teacherId, teacherName = editCourseTeacherName, dashboardViewModel = dashboardViewModel){
                 navController.clearBackIfAtDashBoard(
                     newPath = it,
                     dashboardViewModel = dashboardViewModel

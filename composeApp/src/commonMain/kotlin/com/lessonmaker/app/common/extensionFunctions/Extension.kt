@@ -56,8 +56,11 @@ import com.lessonmaker.app.theme.mainGradient
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import kotlin.math.roundToInt
+import kotlin.time.Clock
+import kotlinx.datetime.Instant as DateTimeInstant
 import kotlinx.datetime.LocalDateTime
-
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 @Composable
 fun TopButtonWithBackground(
     modifier: Modifier = Modifier.size(40.dp),
@@ -397,5 +400,34 @@ fun String?.toDisplayDate(): String {
         val d = LocalDateTime.parse(this.trim().removeSuffix("Z").substringBefore('+')).date
         "${MONTHS[d.monthNumber - 1]} ${d.dayOfMonth.toString().padStart(2, '0')} ${d.year}"
     }.getOrDefault(this)   // if parsing fails, show the original text
+}
+
+fun String?.toDisplayDateWithTime(): String {
+    if (this.isNullOrBlank()) return ""
+
+    return runCatching {
+        val dateTime = LocalDateTime.parse(
+            this.trim().removeSuffix("Z").substringBefore('+')
+        )
+
+        val today = DateTimeInstant.fromEpochMilliseconds(
+            kotlin.time.Clock.System.now().toEpochMilliseconds()
+        ).toLocalDateTime(TimeZone.currentSystemDefault()).date
+
+        if (dateTime.date == today) {
+            val hour = if (dateTime.hour % 12 == 0) 12 else dateTime.hour % 12
+            val amPm = if (dateTime.hour < 12) "AM" else "PM"
+
+            "Today, ${hour.toString().padStart(2, '0')}:${
+                dateTime.minute.toString().padStart(2, '0')
+            } $amPm"
+        } else {
+            "${MONTHS[dateTime.monthNumber - 1]} ${
+                dateTime.dayOfMonth.toString().padStart(2, '0')
+            } ${dateTime.year}"
+        }
+    }.getOrDefault(this)
+
+
 }
 

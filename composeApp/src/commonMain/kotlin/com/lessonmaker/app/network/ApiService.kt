@@ -11,11 +11,13 @@ import com.lessonmaker.app.models.course.AllowCourseAccessApiResponse
 import com.lessonmaker.app.models.course.AllowedStudentCourseAccessApiResponse
 import com.lessonmaker.app.models.student.StudentMyCoursesApiResponse
 import com.lessonmaker.app.models.student.editAccess.EditAccessCoursesApiResponse
+import com.lessonmaker.app.models.student.editAccess.GetEditRequestsApiResponse
 import com.lessonmaker.app.models.student.lesson.StudentMyCourseLessonApiResponse
 import com.lessonmaker.app.models.student.lesson.lessonContent.StudentLessonContentApiResponse
 import com.lessonmaker.app.models.teacher.AddLessonRequest
 import com.lessonmaker.app.models.teacher.TeacherMyCourseLessonApiResponse
 import com.lessonmaker.app.models.teacher.archivedCourses.TeacherArchivedCoursesApiResponse
+import com.lessonmaker.app.models.teacher.colleaguesCourse.GetAllColleaguesCoursesApiResponse
 
 import com.lessonmaker.app.models.teacher.myCourses.TeacherMyCoursesApiResponse
 
@@ -208,6 +210,20 @@ class ApiService(
     }
 
 
+    suspend fun getAllColleaguesCoursesApi(teacherId: Int): ApiResult<GetAllColleaguesCoursesApiResponse> {
+        return safeApiCall(commonLoading = commonLoading) {
+            client.safeGet(
+                urlString = NetworkUtils.BaseUrl.plus("Teacher/colleaguesCourses"),
+                block = {
+                    parameter("teacherId", teacherId)
+
+
+                }
+            )
+        }
+    }
+
+
 
     suspend fun getStudentMyCoursesApi(studentId: Int): ApiResult<StudentMyCoursesApiResponse> {
         return safeApiCall(commonLoading = commonLoading) {
@@ -302,6 +318,33 @@ class ApiService(
                     parameter("studentId",studentId)
                     parameter("search",search)
 
+
+                }
+            )
+        }
+    }
+
+    suspend fun lessonEditRequestApi(teacherId: Int, studentId: Int,lessonId: Int, title: String, content: String): ApiResult<CommonAPIResponse> {
+        return safeApiCall(commonLoading = commonLoading) {
+            client.safePost(
+                urlString = NetworkUtils.BaseUrl.plus("Student/sendEditRequest"),
+                block = {
+                    parameter("teacherId", teacherId)
+                    parameter("studentId",studentId)
+                    parameter("lessonId", lessonId)
+                    contentType(io.ktor.http.ContentType.Application.Json)
+                    setBody(AddLessonRequest(title = title, content = content))
+                }
+            )
+        }
+    }
+
+    suspend fun getMyEditRequestsApi(studentId: Int): ApiResult<GetEditRequestsApiResponse> {
+        return safeApiCall(commonLoading = commonLoading) {
+            client.safeGet(
+                urlString = NetworkUtils.BaseUrl.plus("Student/getMyEditRequests"),
+                block = {
+                    parameter("studentId",studentId)
 
                 }
             )

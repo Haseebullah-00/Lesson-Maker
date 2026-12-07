@@ -12,6 +12,7 @@ import com.lessonmaker.app.di.SharedPreferenceManager
 import com.lessonmaker.app.extensionFunctions.checkForSuccess
 import com.lessonmaker.app.models.student.StudentCoursesData
 import com.lessonmaker.app.models.student.editAccess.EditCourseAccessData
+import com.lessonmaker.app.models.student.editAccess.EditRequestData
 import com.lessonmaker.app.models.teacher.myCourses.TeacherCourseData
 import com.lessonmaker.app.network.ApiService
 import com.lessonmaker.app.network.getOnlySuccess
@@ -27,7 +28,10 @@ class StudentEditAccessVM(
     val commonLoading: CommonLoading
 ) : SharedBaseViewModel<StudentEditAccessVM.ScreenInterface>() {
 
-    var isLoading by mutableStateOf(false)
+    var isCoursesLoading by mutableStateOf(false)
+        private set
+
+    var isRequestsLoading by mutableStateOf(false)
         private set
 
     var showEmptyScreen by mutableStateOf(false)
@@ -37,10 +41,10 @@ class StudentEditAccessVM(
     val courses: StateFlow<List<EditCourseAccessData>> = _courses.asStateFlow()
 
     fun getAllCourses(studentId:Int) {
-        if (isLoading) return
+        if (isCoursesLoading) return
 
         viewModelScope.launch {
-            isLoading = true
+            isCoursesLoading= true
             showEmptyScreen = false
             commonLoading.apiCall = UiState.Loading
             try {
@@ -63,7 +67,45 @@ class StudentEditAccessVM(
                 _courses.value = emptyList()
                 showEmptyScreen = true
             } finally {
-                isLoading = false
+               isCoursesLoading = false
+            }
+        }
+    }
+
+    var showRequestsEmptyScreen by mutableStateOf(false)
+
+    private val _requests = MutableStateFlow<List<EditRequestData>>(emptyList())
+
+    val requests: StateFlow<List<EditRequestData>> = _requests.asStateFlow()
+
+    fun getAllRequests(studentId:Int) {
+        if (isRequestsLoading) return
+
+        viewModelScope.launch {
+            isRequestsLoading = true
+            showEmptyScreen = false
+            commonLoading.apiCall = UiState.Loading
+            try {
+                val response = apiService
+                    .getMyEditRequestsApi(studentId = studentId)
+                    .getOnlySuccess()
+
+                commonLoading.apiCall = UiState.Success(response!!)
+
+                if (response.status.checkForSuccess()) {
+                    val courses = response.data?:emptyList()
+
+                    _requests.value = courses
+                    showRequestsEmptyScreen = courses.isEmpty()
+                } else {
+                    _requests.value = emptyList()
+                    showRequestsEmptyScreen = true
+                }
+            } catch (e: Exception) {
+                _requests.value = emptyList()
+                showRequestsEmptyScreen= true
+            } finally {
+                isRequestsLoading = false
             }
         }
     }

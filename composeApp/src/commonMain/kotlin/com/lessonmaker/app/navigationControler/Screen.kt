@@ -274,14 +274,23 @@ sealed class DashboardSubScreen(val route: String) {
     @Serializable
     data class StudentEditLessonScreenFlow(
         val lessonId: String,
-        val courseCode: String
+        val courseCode: String,
+        val courseName: String,
+        val teacherId: String,
+        val teacherName: String
+
     ) : DashboardSubScreen(START_ROUTE) {
         companion object {
             const val START_ROUTE = "StudentEditLessonScreenFlow"
             const val LESSON_ID = "lessonId"
+
             const val COURSE_CODE = "courseCode"
-            const val BASE_ROUTE = "$START_ROUTE/{$LESSON_ID}/{$COURSE_CODE}"
-            fun createRoute(lessonId: String, courseCode: String) = "$START_ROUTE/$lessonId/$courseCode"
+            const val COURSE_NAME = "courseName"
+            const val TEACHER_ID = "teacherId"
+            const val TEACHER_NAME = "teacherName"
+            const val BASE_ROUTE = "$START_ROUTE/{$LESSON_ID}/{$COURSE_CODE}/{$COURSE_NAME}/{$TEACHER_ID}/{$TEACHER_NAME}"
+            fun createRoute(lessonId: String, courseCode: String,courseName: String,teacherId: String,teacherName: String) =
+                "$START_ROUTE/$lessonId/$courseCode/$courseName/$teacherId/$teacherName"
         }
     }
 

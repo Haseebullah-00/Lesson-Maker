@@ -14,10 +14,12 @@ import com.lessonmaker.app.mainScreen.studentFlow.myCourses.lessons.lessonConten
 import com.lessonmaker.app.mainScreen.teacherFlow.myCourses.TeacherMyCoursesVM
 import com.lessonmaker.app.mainScreen.teacherFlow.myCourses.lessons.TeacherLessonsVM
 import com.lessonmaker.app.mainScreen.teacherFlow.myCourses.lessons.addLesson.TeacherAddLessonVM
+import com.lessonmaker.app.mainScreen.teacherFlow.requests.TeacherRequestsVM
 import com.lessonmaker.app.mainScreen.teacherFlow.sideBar.allowAccess.AllowAccessVM
 import com.lessonmaker.app.mainScreen.teacherFlow.sideBar.allowedAccess.AllowedAccessVM
 import com.lessonmaker.app.mainScreen.teacherFlow.sideBar.archived.TeacherArchivedCoursesVM
 import com.lessonmaker.app.mainScreen.teacherFlow.sideBar.colleaguesCourses.addColleaguesCourses.AddColleaguesCoursesVM
+import com.lessonmaker.app.mainScreen.teacherFlow.sideBar.notesApprovals.NotesApprovalsVM
 import com.lessonmaker.app.network.ApiService
 import com.lessonmaker.app.network.provideHttpClient
 import com.picket.app.authFlow.screen.login.DataCellLoginVm
@@ -61,6 +63,8 @@ val appModule = module {
     viewModelOf(::StudentEditAccessVM)
     viewModelOf(::StudentEditCourseLessonVM)
     viewModelOf(::AddColleaguesCoursesVM)
+    viewModelOf(::TeacherRequestsVM)
+    viewModelOf(::NotesApprovalsVM)
 
 
     viewModelOf(::StudentMyCoursesVM)

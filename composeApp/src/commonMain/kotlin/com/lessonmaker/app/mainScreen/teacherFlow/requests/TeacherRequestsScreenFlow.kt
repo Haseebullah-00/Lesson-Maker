@@ -23,6 +23,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -35,11 +37,15 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.lessonmaker.app.base.BaseListWithRefresh
 import com.lessonmaker.app.common.ActionButtonStyle
 import com.lessonmaker.app.common.TeacherActionButton
+import com.lessonmaker.app.common.widgets.EmptyScreen
 
 import com.lessonmaker.app.mainScreen.DashboardViewModel
+
 import com.lessonmaker.app.mainScreen.teacherFlow.profile.InitialsAvatar
+import com.lessonmaker.app.models.teacher.editLessonRequests.EditLessonRequestsData
 import com.lessonmaker.app.navigationControler.DashboardSubScreen
 import com.lessonmaker.app.theme.BackgorundColor
 import com.lessonmaker.app.theme.REdF14336
@@ -58,60 +64,115 @@ import com.lessonmaker.app.theme.fieldCursor
 import com.lessonmaker.app.theme.loginTabSelectionBg
 import com.lessonmaker.app.theme.loginTabUnselectedTxtClr
 import com.lessonmaker.app.theme.semiBold
+import lessonmaker.composeapp.generated.resources.Res
+import lessonmaker.composeapp.generated.resources.ic_empty_courses
+import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun TeacherRequestsScreenFlow(
     dashboardViewModel: DashboardViewModel,
     dashboardRoutes: (String) -> Unit
 ) {
+    val teacherRequestsVM = koinViewModel<TeacherRequestsVM>()
 
     var selectedTab by rememberSaveable { mutableStateOf(0) }
 
-    val noteRequests = TeacherRequestsStore.noteRequests
-    val editRequests = TeacherRequestsStore.editRequests
+    val teacherId = dashboardViewModel.sharedPreferenceManager.getTeacher()?.id?:0
+    LaunchedEffect(Unit){
+        teacherRequestsVM.getAllEditRequests(teacherId = teacherId)
+    }
+    val editRequests by teacherRequestsVM.editRequests.collectAsState()
 
-    LazyColumn(
+
+    val noteRequests = TeacherRequestsStore.noteRequests
+    //val editRequests = TeacherRequestsStore.editRequests
+
+    Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(BackgorundColor),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
+            .background(BackgorundColor)
+            .padding(horizontal = 16.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        item {
+
             RequestTabSwitcher(
                 selected = selectedTab,
                 notesCount = noteRequests.size,
                 editsCount = editRequests.size,
-                onSelect = { selectedTab = it }
+                onSelect = { selectedTab = it
+                    teacherRequestsVM.getAllEditRequests(teacherId = teacherId)
+                }
             )
-        }
+
 
         if (selectedTab == 0) {
             if (noteRequests.isEmpty()) {
-                item { EmptyRequestsText("No note requests") }
+                EmptyRequestsText("No note requests")
             }
-            items(noteRequests, key = { it.id }) { request ->
-                NoteRequestCard(
-                    request = request,
-                    onReject = { TeacherRequestsStore.resolveNote(request.id) },
-                    onAccept = { TeacherRequestsStore.resolveNote(request.id) }
-                )
+            LazyColumn(
+                modifier = Modifier,
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                items(noteRequests, key = { it.id }) { request ->
+                    NoteRequestCard(
+                        request = request,
+                        onReject = { TeacherRequestsStore.resolveNote(request.id) },
+                        onAccept = { TeacherRequestsStore.resolveNote(request.id) }
+                    )
+                }
+
             }
+
         } else {
-            if (editRequests.isEmpty()) {
-                item { EmptyRequestsText("No edit requests") }
-            }
-            items(editRequests, key = { it.id }) { request ->
-                EditRequestCard(
-                    request = request,
-                    onReview = {
-                        dashboardRoutes.invoke(
-                            DashboardSubScreen.ReviewEditRequestScreenFlow.createRoute(request.id)
-                        )
+            Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
+                BaseListWithRefresh(
+                    viewModel = teacherRequestsVM,
+                    emptyView = {
+                        if (teacherRequestsVM.showEditRequestsEmptyScreen) {
+                            EmptyScreen(
+                                emptyImage = Res.drawable.ic_empty_courses,
+                                message = "No Edit Lesson Request  yet",
+                                subHeading = " Requests will appear here once your student send edit request.",
+                                showHomeButton = false,
+                                imgModifier = Modifier.size(128.dp)
+                            ) {
+                                dashboardRoutes.invoke(DashboardSubScreen.LaunchHomeScreenFlow.route)
+                            }
+                        }
                     },
-                    onLater = { /* nothing to do, request stays in the list */ }
-                )
+                    refreshCall = {
+                        teacherRequestsVM.getAllEditRequests(teacherId = teacherId)
+                    }
+                ) {
+                    LazyColumn(
+                        modifier = Modifier,
+                        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        items(editRequests) { request ->
+                            EditRequestCard(
+                                request = request,
+                                onReview = {
+                                    dashboardRoutes.invoke(
+                                        DashboardSubScreen.ReviewEditRequestScreenFlow.createRoute("${request?.requestId?:0}")
+                                    )
+                                },
+                                onLater = {
+                                    teacherRequestsVM.moveRequestToApproval(id=request?.requestId?:0,
+                                        callBack = {
+                                            teacherRequestsVM.getAllEditRequests(teacherId = teacherId)
+                                    })
+                                }
+                            )
+                        }
+
+
+                    }
+
+                }
             }
+
         }
     }
 }
@@ -260,22 +321,22 @@ private fun NoteRequestCard(
 
 @Composable
 private fun EditRequestCard(
-    request: EditSuggestionRequest,
+    request: EditLessonRequestsData?,
     onReview: () -> Unit,
     onLater: () -> Unit
 ) {
     RequestCardContainer {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            InitialsAvatar(name = request.studentName, size = 28.dp)
+            InitialsAvatar(name = request?.studentName?:"", size = 28.dp)
             Spacer(Modifier.width(8.dp))
             Column {
                 Text(
-                    text = request.studentName,
+                    text = request?.studentName?:"",
                     color = bgColor,
                     style = TextSize13().bold()
                 )
                 Text(
-                    text = "${request.regNo} · ${request.program}",
+                    text = "${request?.aridNo?:""} ",
                     color = loginTabUnselectedTxtClr,
                     style = TextSize10().Regular()
                 )
@@ -290,7 +351,7 @@ private fun EditRequestCard(
         )
         Spacer(Modifier.height(2.dp))
         Text(
-            text = request.lessonTitle,
+            text = request?.lessonTitle?:"",
             color = bgColor,
             style = TextSize14().bold()
         )
@@ -302,14 +363,14 @@ private fun EditRequestCard(
                     .padding(horizontal = 6.dp, vertical = 2.dp)
             ) {
                 Text(
-                    text = request.courseCode,
+                    text = request?.courseCode?:"",
                     color = fieldCursor,
                     style = TextSize10().bold()
                 )
             }
             Spacer(Modifier.width(6.dp))
             Text(
-                text = request.courseTitle,
+                text = request?.courseName?:"",
                 color = loginTabUnselectedTxtClr,
                 style = TextSize11().Regular()
             )

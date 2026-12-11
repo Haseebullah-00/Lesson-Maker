@@ -18,6 +18,7 @@ import com.lessonmaker.app.models.teacher.AddLessonRequest
 import com.lessonmaker.app.models.teacher.TeacherMyCourseLessonApiResponse
 import com.lessonmaker.app.models.teacher.archivedCourses.TeacherArchivedCoursesApiResponse
 import com.lessonmaker.app.models.teacher.colleaguesCourse.GetAllColleaguesCoursesApiResponse
+import com.lessonmaker.app.models.teacher.editLessonRequests.EditLessonRequestsApiResponse
 
 import com.lessonmaker.app.models.teacher.myCourses.TeacherMyCoursesApiResponse
 
@@ -180,6 +181,42 @@ class ApiService(
                 parameter("lessonId", lessonId)
 
             })
+        }
+    }
+
+    suspend fun getMyLessonsEditRequestsApi(teacherId: Int): ApiResult<EditLessonRequestsApiResponse> {
+        return safeApiCall(commonLoading = commonLoading) {
+            client.safeGet(
+                urlString = NetworkUtils.BaseUrl.plus("Teacher/getMyLessonsEditRequests"),
+                block = {
+                    parameter("teacherId",teacherId)
+
+                }
+            )
+        }
+    }
+
+    suspend fun getEditRequestToApprovalApi(editRequestId: Int): ApiResult<CommonAPIResponse> {
+        return safeApiCall(commonLoading = commonLoading) {
+            client.safePost(
+                urlString = NetworkUtils.BaseUrl.plus("Teacher/moveEditRequestToApprovals"),
+                block = {
+                    parameter("editRequestId",editRequestId)
+
+                }
+            )
+        }
+    }
+
+    suspend fun getNotesForApprovalsApi(teacherId: Int): ApiResult<EditLessonRequestsApiResponse> {
+        return safeApiCall(commonLoading = commonLoading) {
+            client.safeGet(
+                urlString = NetworkUtils.BaseUrl.plus("Teacher/getNotesForApproval"),
+                block = {
+                    parameter("teacherId",teacherId)
+
+                }
+            )
         }
     }
 

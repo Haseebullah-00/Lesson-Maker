@@ -154,8 +154,13 @@ fun TeacherRequestsScreenFlow(
                             EditRequestCard(
                                 request = request,
                                 onReview = {
+
+
                                     dashboardRoutes.invoke(
-                                        DashboardSubScreen.ReviewEditRequestScreenFlow.createRoute("${request?.requestId?:0}")
+                                        DashboardSubScreen.ReviewEditRequestScreenFlow.createRoute(
+                                            "${request?.requestId?:0}", lessonId = "${request?.lessonId?:0}",
+                                            courseCode = request?.courseCode?:"", lessonTitle = request?.lessonTitle?:"",
+                                            studentId = "${request?.studentId?:0}")
                                     )
                                 },
                                 onLater = {

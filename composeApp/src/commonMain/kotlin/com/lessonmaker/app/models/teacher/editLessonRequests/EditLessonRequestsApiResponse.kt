@@ -16,12 +16,19 @@ data class EditLessonRequestsApiResponse(
 
 @Serializable
 data class EditLessonRequestsData(
+
     @SerialName("requestId")
     val requestId: Int? = null,
+
+    @SerialName("lessonId")
+    val lessonId: Int? = null,
 
 
     @SerialName("lessonTitle")
     val lessonTitle: String? = null,
+
+    @SerialName("studentId")
+    val studentId: Int? = null,
 
     @SerialName("studentName")
     val studentName: String? = null,

@@ -15,6 +15,7 @@ import com.lessonmaker.app.mainScreen.teacherFlow.myCourses.TeacherMyCoursesVM
 import com.lessonmaker.app.mainScreen.teacherFlow.myCourses.lessons.TeacherLessonsVM
 import com.lessonmaker.app.mainScreen.teacherFlow.myCourses.lessons.addLesson.TeacherAddLessonVM
 import com.lessonmaker.app.mainScreen.teacherFlow.requests.TeacherRequestsVM
+import com.lessonmaker.app.mainScreen.teacherFlow.requests.reviewEditRequestScreen.ReviewEditRequestVM
 import com.lessonmaker.app.mainScreen.teacherFlow.sideBar.allowAccess.AllowAccessVM
 import com.lessonmaker.app.mainScreen.teacherFlow.sideBar.allowedAccess.AllowedAccessVM
 import com.lessonmaker.app.mainScreen.teacherFlow.sideBar.archived.TeacherArchivedCoursesVM
@@ -65,6 +66,7 @@ val appModule = module {
     viewModelOf(::AddColleaguesCoursesVM)
     viewModelOf(::TeacherRequestsVM)
     viewModelOf(::NotesApprovalsVM)
+    viewModelOf(::ReviewEditRequestVM)
 
 
     viewModelOf(::StudentMyCoursesVM)

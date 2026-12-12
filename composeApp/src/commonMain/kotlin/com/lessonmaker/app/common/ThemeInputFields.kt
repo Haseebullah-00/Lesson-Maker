@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -353,6 +354,119 @@ fun AppSearchField(
         }
     }
 }
+
+
+@Composable
+fun SimpleMultiLineInputFieldWithErrorNew(
+    text: String,
+    hint: String,
+    enabled: Boolean = true,
+    showClose: Boolean = true,
+    errorMessage: String? = null,
+    maxLength: Int? = null,
+    minLines: Int = 3,
+    maxLines: Int = 5,
+    modifier: Modifier = Modifier,
+    onValueChange: (String) -> Unit
+) {
+    val borderColor = when {
+        errorMessage != null -> REdF14336
+        !enabled -> Color(0xFFDEDEDE)
+        else -> loginTabSelectionBg
+    }
+
+    val textColor = if (errorMessage != null) REdF14336 else fieldText
+
+    val iconColor = if (errorMessage != null) REdF14336 else fieldIcon
+
+    val fieldTextStyle = InputFieldTextStyle().copy(
+        color = textColor,
+        fontSize = 15.sp,
+        lineHeight = 20.sp
+    )
+
+    Column(modifier = modifier.fillMaxWidth()) {
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 110.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .border(
+                    width = 1.5.dp,
+                    color = borderColor,
+                    shape = RoundedCornerShape(12.dp)
+                )
+                .background(White)
+                .padding(
+                    start = 16.dp,
+                    end = 8.dp,
+                    top = 12.dp,
+                    bottom = 8.dp
+                ),
+            verticalAlignment = Alignment.Top
+        ) {
+
+            BasicTextField(
+                value = text,
+                onValueChange = {
+                    if (maxLength == null || it.length <= maxLength) {
+                        onValueChange(it)
+                    }
+                },
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = 86.dp),
+                textStyle = fieldTextStyle,
+                enabled = enabled,
+                singleLine = false,
+                minLines = minLines,
+                maxLines = maxLines,
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Text,
+                    capitalization = KeyboardCapitalization.Sentences
+                ),
+                decorationBox = { innerTextField ->
+                    Box(
+                        modifier = Modifier.fillMaxWidth(),
+                        contentAlignment = Alignment.TopStart
+                    ) {
+                        if (text.isEmpty()) {
+                            Text(
+                                text = hint,
+                                style = TextSize16().copy(fontSize = 15.sp),
+                                color = if (errorMessage != null)
+                                    REdF14336
+                                else
+                                    fieldHint
+                            )
+                        }
+
+                        innerTextField()
+                    }
+                }
+            )
+
+            if (text.isNotEmpty() && showClose && enabled) {
+                inputFieldClear(
+                    tint = iconColor,
+                    onValueChange = onValueChange
+                )
+            }
+        }
+
+//        if (errorMessage != null) {
+//            Spacer(Modifier.height(5.dp))
+//
+//            Text(
+//                text = errorMessage,
+//                color = REdF14336,
+//                style = TextSize11().Regular()
+//            )
+//        }
+    }
+}
+
 @Composable
 fun SimpleInputFieldWithErrorNew(
     text: String,

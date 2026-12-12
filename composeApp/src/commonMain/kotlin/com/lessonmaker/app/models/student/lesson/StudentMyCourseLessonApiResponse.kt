@@ -19,6 +19,10 @@ data class StudentMyCourseLessonData(
     val lessonId: Int?=0,
     @SerialName("lessonTitle")
     val lessonTitle: String?=null,
+
+    @SerialName("studentName")
+    val studentName: String?=null,
+
     @SerialName("createdAt")
     val createdAt: String?=null,
 

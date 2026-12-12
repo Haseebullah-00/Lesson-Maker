@@ -225,16 +225,34 @@ sealed class DashboardSubScreen(val route: String) {
     data object AllowedAccessScreenFlow: DashboardSubScreen("AllowedAccessScreenFlow")
 
     @Serializable
-    data class  ReviewEditRequestScreenFlow(
-        val requestId: String
+    data class ReviewEditRequestScreenFlow(
+        val requestId: String,
+        val lessonId: String,
+        val courseCode: String,
+        val lessonTitle: String,
+        val studentId: String
     ) : DashboardSubScreen(START_ROUTE) {
 
         companion object {
             const val START_ROUTE = "ReviewEditRequestScreenFlow"
-            const val REQUEST_ID = "requestId"
-            const val BASE_ROUTE = "$START_ROUTE/{$REQUEST_ID}"
 
-            fun createRoute(requestId: String) = "$START_ROUTE/$requestId"
+            const val REQUEST_ID = "requestId"
+            const val LESSON_ID = "lessonId"
+            const val COURSE_CODE = "courseCode"
+            const val LESSON_TITLE = "lessonTitle"
+            const val STUDENT_ID = "studentId"
+
+
+            const val BASE_ROUTE =
+                "$START_ROUTE/{$REQUEST_ID}/{$LESSON_ID}/{$COURSE_CODE}/{$LESSON_TITLE}/{$STUDENT_ID}"
+
+            fun createRoute(
+                requestId: String,
+                lessonId: String,
+                courseCode: String,
+                lessonTitle: String,
+                studentId: String
+            ) = "$START_ROUTE/$requestId/$lessonId/$courseCode/$lessonTitle/$studentId"
         }
     }
 

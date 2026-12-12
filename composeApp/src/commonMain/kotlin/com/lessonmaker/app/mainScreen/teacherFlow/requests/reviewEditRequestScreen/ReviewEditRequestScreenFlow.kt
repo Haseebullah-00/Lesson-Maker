@@ -24,7 +24,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
@@ -37,8 +42,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lessonmaker.app.common.ActionButtonStyle
 import com.lessonmaker.app.common.TeacherActionButton
+import com.lessonmaker.app.common.bottomSheets.BottomSheetCommonInterface
+import com.lessonmaker.app.common.bottomSheets.rejectEditRequestBottomSheet.RejectEditRequestBottomSheet
+import com.lessonmaker.app.common.htmlViewer.StudentLessonHtmlViewer
 
 import com.lessonmaker.app.mainScreen.DashboardViewModel
+import com.lessonmaker.app.mainScreen.studentFlow.myCourses.lessons.lessonContent.LessonTableOfContents
+import com.lessonmaker.app.mainScreen.studentFlow.myCourses.lessons.lessonContent.StudentLessonContentVM
 import com.lessonmaker.app.mainScreen.teacherFlow.requests.TeacherRequestsStore
 import com.lessonmaker.app.navigationControler.DashboardSubScreen
 import com.lessonmaker.app.theme.BackgorundColor
@@ -62,23 +72,33 @@ import com.lessonmaker.app.theme.semiBold
 import lessonmaker.composeapp.generated.resources.Res
 import lessonmaker.composeapp.generated.resources.ic_gallery
 import org.jetbrains.compose.resources.painterResource
+import org.koin.compose.viewmodel.koinViewModel
 
-// Dummy content so the screen looks like the design. Replace with the real suggested edit
-// (e.g. render it with TextKitViewer) once the API is ready.
-private val dummyToc = listOf(
-    "Introduction to Programming Fundamentals",
-    "Variables and Data Types",
-    "Control Structures (Conditions and Loops)",
-)
-private const val dummyResourceUrl = "https://www.youtube.com/watch?v=KvFSMDsRUA4&utm_source"
+
 
 @Composable
 fun ReviewEditRequestScreenFlow(
     requestId: String,
+    lessonId: String,
+    studentId: String,
     dashboardViewModel: DashboardViewModel,
     dashboardRoutes: (String) -> Unit
 ) {
-    val uriHandler = LocalUriHandler.current
+    val editRequestVM = koinViewModel<ReviewEditRequestVM>()
+
+    val teacherId = dashboardViewModel.sharedPreferenceManager.getTeacher()?.id?:0
+    val studentLessonContentVM = koinViewModel<StudentLessonContentVM>()
+    LaunchedEffect(Unit){
+        studentLessonContentVM.getLessonContent(lessonId = lessonId.toInt())
+    }
+
+    val lessonContent by studentLessonContentVM.lessonContent.collectAsState()
+    val tocList by studentLessonContentVM.tableOfContents.collectAsState()
+    val cardShape = RoundedCornerShape(12.dp)
+
+    var showRejectSheet by remember { mutableStateOf(false) }
+
+
 
     Column(
         modifier = Modifier
@@ -88,17 +108,38 @@ fun ReviewEditRequestScreenFlow(
         Column(
             modifier = Modifier
                 .weight(1f)
+                .background(BackgorundColor)
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            TableOfContentsCard(items = dummyToc)
-            LessonContentCard(
-                onOpenLink = { runCatching { uriHandler.openUri(dummyResourceUrl) } }
-            )
+            if(tocList.isNotEmpty()){
+                LessonTableOfContents(items = tocList?:emptyList())
+            }
+
+            lessonContent?.let { data ->
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(White, cardShape)
+                        .border(1.dp, fieldBorder, cardShape)
+                        .padding(14.dp)
+                ) {
+                    Text(text = data.lessonTitle.orEmpty(), color = bgColor, style = TextSize16().bold())
+                    Spacer(Modifier.height(10.dp))
+
+                    StudentLessonHtmlViewer(
+                        lessonHtml = data.lessonContent.orEmpty(),
+                        scrollable = false,
+                        contentPadding = 0.dp,
+                    )
+                }
+            }
+            Spacer(Modifier.height(16.dp))
+
+
         }
 
-        // bottom action bar (same look as the "Add Lecture Note" bar)
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -118,8 +159,7 @@ fun ReviewEditRequestScreenFlow(
                     height = 44.dp,
                     modifier = Modifier.weight(1f),
                     onClick = {
-                        TeacherRequestsStore.resolveEdit(requestId)
-                        dashboardRoutes.invoke(DashboardSubScreen.POPBackStack.route)
+                        showRejectSheet=true
                     }
                 )
                 TeacherActionButton(
@@ -128,16 +168,34 @@ fun ReviewEditRequestScreenFlow(
                     height = 44.dp,
                     modifier = Modifier.weight(1f),
                     onClick = {
-                        TeacherRequestsStore.resolveEdit(requestId)
-                        dashboardRoutes.invoke(DashboardSubScreen.POPBackStack.route)
+                       editRequestVM.acceptEditRequest(editRequestId = requestId.toInt(),
+                           teacherId =teacherId, studentId = studentId.toInt(),
+                           callBack = {
+                               dashboardRoutes.invoke(DashboardSubScreen.POPBackStack.route)
+                           } )
+
                     }
                 )
             }
         }
     }
+
+    if(showRejectSheet){
+        RejectEditRequestBottomSheet(commonInterface = object : BottomSheetCommonInterface {
+            override fun closeSheet() { showRejectSheet = false }
+        },
+            onSubmit = {
+                editRequestVM.rejectEditRequest(id = requestId.toInt(), reason = it,
+                    callBack = {
+                        dashboardRoutes.invoke(DashboardSubScreen.POPBackStack.route)
+
+                    })
+            }
+        )
+    }
 }
 
-/* ---------------------------------------------------------------- cards */
+
 
 @Composable
 private fun ReviewCard(content: @Composable () -> Unit) {
@@ -180,60 +238,7 @@ private fun TableOfContentsCard(items: List<String>) {
     }
 }
 
-@Composable
-private fun LessonContentCard(onOpenLink: () -> Unit) {
-    val bodyStyle = TextSize13().Regular().copy(lineHeight = 20.sp)
 
-    ReviewCard {
-        Text(
-            text = "Programming Fundamentals Basics",
-            color = bgColor,
-            style = TextSize16().bold()
-        )
-        Spacer(Modifier.height(10.dp))
-        Text(
-            text = "Programming Fundamentals provides the basic concepts behind how programs " +
-                    "are designed and developed. In this lesson, we will cover the foundational " +
-                    "concepts of programming, including variables, data types, operators, " +
-                    "input/output, and basic control structures.",
-            color = fieldText,
-            style = bodyStyle
-        )
-        Spacer(Modifier.height(10.dp))
-        BulletPoint(
-            lead = "Variables & Data Types:",
-            body = "Defines how data is stored, represented, and used in a program.",
-            bodyStyle = bodyStyle
-        )
-        Spacer(Modifier.height(4.dp))
-        BulletPoint(
-            lead = "Control Structures:",
-            body = "Controls program flow using conditions, loops, and decision-making statements.",
-            bodyStyle = bodyStyle
-        )
-
-        Spacer(Modifier.height(12.dp))
-        DiagramPlaceholder(label = "Diagram: Common & Expected Flow")
-
-        Spacer(Modifier.height(14.dp))
-        Text(
-            text = "RESOURCE REFERENCE",
-            color = loginTabUnselectedTxtClr,
-            style = TextSize10().bold()
-        )
-        Spacer(Modifier.height(4.dp))
-        Text(
-            text = dummyResourceUrl,
-            color = fieldCursor,
-            style = TextSize12().semiBold(),
-            modifier = Modifier.clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                onClick = onOpenLink
-            )
-        )
-    }
-}
 
 @Composable
 private fun BulletPoint(

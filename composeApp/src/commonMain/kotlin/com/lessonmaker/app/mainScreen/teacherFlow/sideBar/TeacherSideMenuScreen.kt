@@ -1,247 +1,4 @@
-//package com.app.sensys.mainScreen.sideBar
-//
-//import androidx.compose.foundation.Image
-//import androidx.compose.foundation.background
-//import androidx.compose.foundation.border
-//import androidx.compose.foundation.clickable
-//import androidx.compose.foundation.interaction.MutableInteractionSource
-//import androidx.compose.foundation.layout.Arrangement
-//import androidx.compose.foundation.layout.Box
-//import androidx.compose.foundation.layout.Column
-//import androidx.compose.foundation.layout.ColumnScope
-//import androidx.compose.foundation.layout.PaddingValues
-//import androidx.compose.foundation.layout.Row
-//import androidx.compose.foundation.layout.Spacer
-//import androidx.compose.foundation.layout.WindowInsets
-//import androidx.compose.foundation.layout.asPaddingValues
-//import androidx.compose.foundation.layout.fillMaxHeight
-//import androidx.compose.foundation.layout.fillMaxWidth
-//import androidx.compose.foundation.layout.height
-//import androidx.compose.foundation.layout.navigationBars
-//import androidx.compose.foundation.layout.padding
-//import androidx.compose.foundation.layout.statusBarsPadding
-//import androidx.compose.foundation.layout.width
-//import androidx.compose.foundation.lazy.LazyColumn
-//import androidx.compose.foundation.lazy.items
-//import androidx.compose.foundation.shape.RoundedCornerShape
-//import androidx.compose.material.Card
-//import androidx.compose.material.DrawerDefaults
-//import androidx.compose.material.Text
-//import androidx.compose.material3.DrawerState
-//import androidx.compose.material3.DrawerValue
-//import androidx.compose.material3.ModalNavigationDrawer
-//import androidx.compose.material3.rememberDrawerState
-//import androidx.compose.runtime.Composable
-//import androidx.compose.runtime.CompositionLocalProvider
-//import androidx.compose.ui.Alignment
-//import androidx.compose.ui.Modifier
-//import androidx.compose.ui.graphics.Color
-//import androidx.compose.ui.graphics.ColorFilter
-//import androidx.compose.ui.platform.LocalLayoutDirection
-//import androidx.compose.ui.text.style.TextAlign
-//import androidx.compose.ui.unit.LayoutDirection
-//import androidx.compose.ui.unit.dp
-//import com.lessonmaker.app.theme.PrimaryColor
-//import com.lessonmaker.app.theme.White
-//
-//
-//import org.jetbrains.compose.resources.painterResource
-//
-//
-//@Composable
-//fun TeacherSideMenuScreen(navigation: (String) -> Unit) {
-//    Column(
-//        modifier =
-//            Modifier
-//                .background(White)
-//    ) {
-//
-//        Column(
-//            modifier =
-//                Modifier
-//                    .statusBarsPadding()
-//                    .padding(WindowInsets.navigationBars.asPaddingValues())
-//        ) {
-//            Box(modifier = Modifier.fillMaxWidth()) {
-//                Row(
-//                    modifier = Modifier.fillMaxWidth(),
-//                    horizontalArrangement = Arrangement.Center,
-//                ) {
-//                    Image(
-//                        modifier = Modifier,
-//                        painter = painterResource(resource = Res.drawable.ic_side_menu_icon),
-//                        contentDescription = "Background"
-//                    )
-//
-//                }
-//                Image(
-//                    modifier = Modifier.align(Alignment.TopEnd)
-//                        .padding(end = 15.dp)
-//                        .clickable(
-//                            interactionSource = MutableInteractionSource(),
-//                            indication = null
-//                        ) {
-//                            navigation.invoke("close")
-//                        },
-//                    painter = painterResource(resource = Res.drawable.ic_close_side_menu),
-//                    contentDescription = "Background",
-//                )
-//            }
-//
-//
-//
-//            Spacer(modifier = Modifier.height(10.dp))
-//
-//            val newMenu = arrayListOf(
-//                SingleSideMenu(
-//                    "About Us",
-//                    DashboardSubScreen.LaunchAboutUsScreenFlow.createRoute("1")
-//
-//                ),
-//                SingleSideMenu(
-//                    "Terms and Conditions",
-//                    DashboardSubScreen.TermsAndConditionScreen.route
-//
-//                ),
-//                SingleSideMenu(
-//                    "Privacy Policy",
-//                    DashboardSubScreen.LaunchPrivacyPolicyScreenFlow.route
-//
-//                ),
-//                SingleSideMenu(
-//                    "FAQs",
-//                    DashboardSubScreen.LaunchFAQScreenFlow.route
-//
-//                ),
-//                SingleSideMenu(
-//                    "Contact Us",
-//                    DashboardSubScreen.LaunchContactUsScreenFlow.route
-//
-//                ),
-//            )
-//
-//
-//
-//
-//            LazyColumn(
-//                modifier = Modifier
-//                    .fillMaxWidth()
-//                    .height(0.dp)
-//                    .weight(1f),
-//                contentPadding = PaddingValues(bottom = 50.dp),
-//                verticalArrangement = Arrangement.spacedBy(10.dp)
-//            ) {
-//                items(newMenu) {
-//                    Card(
-//                        modifier = Modifier
-//                            .fillMaxWidth()
-//                            .height(60.dp)
-//                            .padding(horizontal = 12.dp)
-//                            .border(
-//                                width = 1.dp,
-//                                color = inputFilterBackgroundColor,
-//                                shape = RoundedCornerShape(10.dp)
-//                            ),
-//                        shape = RoundedCornerShape(10.dp),
-//                        backgroundColor = inputFilterBackgroundColor,
-//                        elevation = 0.dp,
-//
-//                        )
-//                    {
-//
-//                        Row(
-//                            modifier = Modifier
-//                                .fillMaxWidth()
-//                                .fillMaxHeight()
-//                                .padding(horizontal = 16.dp)
-//                                .clickable(interactionSource = null, indication = null) {
-//                                    navigation.invoke(it.newScreenRoute)
-//                                },
-//                            verticalAlignment = Alignment.CenterVertically,
-//                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-//                        )
-//                        {
-//
-//
-//                            Column(
-//                                modifier = Modifier.width(0.dp).weight(1f)
-//                            ) {
-//                                Text(
-//                                    text = it.title,
-//                                    color = White,
-//                                    style = TextSize16().bold(),
-//                                )
-//                            }
-//                            Box(
-//                                modifier = Modifier,
-//                                contentAlignment = Alignment.Center
-//                            ){
-//                                Image(
-//                                    painter = painterResource(Res.drawable.ic_next_arrow),
-//                                    contentDescription = "Arrow Right",
-//                                    modifier = Modifier,
-//                                    colorFilter = ColorFilter.tint(Color.White)
-//                                )
-//                            }
-//                        }
-//                    }
-//                }
-//            }
-//
-//
-//            Text(
-//                text = "Version 1.1",
-//                color = TextColorE2,
-//                style = TextSize15().boldLight(),
-//                modifier = Modifier.fillMaxWidth().padding(bottom = 20.dp),
-//                textAlign = TextAlign.Center
-//            )
-//
-//
-//        }
-//    }
-//}
-//
-//
-//data class SingleSideMenu(
-//    val title: String, val newScreenRoute: String
-//)
-//
-//
-//@Composable
-//fun RightModalDrawer(
-//    modifier: Modifier = Modifier,
-//    drawerState: DrawerState = rememberDrawerState(DrawerValue.Closed),
-//    gesturesEnabled: Boolean = true,
-//    scrimColor: Color = DrawerDefaults.scrimColor,
-//    drawerContent: @Composable ColumnScope.() -> Unit,
-//    content: @Composable () -> Unit,
-//) {
-//    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-//        ModalNavigationDrawer(
-//            modifier = modifier,
-//            drawerState = drawerState,
-//            gesturesEnabled = gesturesEnabled || drawerState.isOpen,
-//            scrimColor = scrimColor,
-//            drawerContent = {
-//                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-//
-//                    Column(
-//                        modifier = Modifier.fillMaxWidth(0.85f),
-//                        content = drawerContent
-//                    )
-//                }
-//            },
-//            content = {
-//                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-//                    content()
-//                }
-//            },
-//        )
-//
-//    }
-//
-//}
+
 
 
 package com.lessonmaker.app.mainScreen.teacherFlow
@@ -280,6 +37,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -288,6 +48,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.lessonmaker.app.mainScreen.DashboardViewModel
+import com.lessonmaker.app.mainScreen.teacherFlow.sideBar.notesApprovals.NotesApprovalsVM
 import com.lessonmaker.app.navigationControler.DashboardSubScreen
 import com.lessonmaker.app.theme.REdF14336
 import com.lessonmaker.app.theme.Regular
@@ -316,6 +77,7 @@ import lessonmaker.composeapp.generated.resources.ic_allow_students
 import lessonmaker.composeapp.generated.resources.ic_allowed_students
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
+import org.koin.compose.viewmodel.koinViewModel
 
 data class SingleSideMenu(
     val title: String,
@@ -330,11 +92,19 @@ fun TeacherSideMenuScreen(
     dashboardRoutes: (String) -> Unit
 ) {
     val teacherName = dashboardViewModel.sharedPreferenceManager.getTeacher()?.name?:""
+    val notesApprovalsVM = koinViewModel<NotesApprovalsVM>()
+    val teacherId = dashboardViewModel.sharedPreferenceManager.getTeacher()?.id?:0
+
+    LaunchedEffect(Unit){
+        notesApprovalsVM.getAllNotesForApprovals(teacherId = teacherId)
+
+    }
+    val notes by notesApprovalsVM.notes.collectAsState()
 
     val menu = listOf(
         SingleSideMenu("Archived", Res.drawable.ic_archived),
         SingleSideMenu("Colleagues' Courses", Res.drawable.ic_colleagues_courses),
-        SingleSideMenu("Notes Approvals", Res.drawable.ic_notes_approvals, badgeCount = 2),
+        SingleSideMenu("Notes Approvals", Res.drawable.ic_notes_approvals, badgeCount = notes.size),
         SingleSideMenu("Allow Students", Res.drawable.ic_allow_students),
         SingleSideMenu("Allowed Students", Res.drawable.ic_allowed_students),
     )

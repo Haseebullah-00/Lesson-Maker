@@ -220,6 +220,33 @@ class ApiService(
         }
     }
 
+    suspend fun getRejectEditRequestApi(editRequestId: Int,reason: String): ApiResult<CommonAPIResponse> {
+        return safeApiCall(commonLoading = commonLoading) {
+            client.safePost(
+                urlString = NetworkUtils.BaseUrl.plus("Teacher/rejectEditRequest"),
+                block = {
+                    parameter("requestId",editRequestId)
+                    parameter("reason",reason)
+
+                }
+            )
+        }
+    }
+
+    suspend fun getAcceptEditRequestApi(editRequestId: Int,teacherId: Int,studentId: Int): ApiResult<CommonAPIResponse> {
+        return safeApiCall(commonLoading = commonLoading) {
+            client.safePost(
+                urlString = NetworkUtils.BaseUrl.plus("Teacher/acceptEditRequest"),
+                block = {
+                    parameter("requestId",editRequestId)
+                    parameter("teacherId",teacherId)
+                    parameter("studentId",studentId)
+
+                }
+            )
+        }
+    }
+
     suspend fun allowAccessApi(
         teacherId: Int,
         studentId: Int,

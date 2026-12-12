@@ -62,7 +62,7 @@ fun StudentLessonContentScreenFlow(
     LaunchedEffect(Unit){
         studentLessonContentVM.getLessonContent(lessonId = lessonId.toInt())
     }
-    val content = remember(lessonId) { StudentDummyStore.content(lessonId) }
+
 
     val lessonContent by studentLessonContentVM.lessonContent.collectAsState()
     val tocList by studentLessonContentVM.tableOfContents.collectAsState()

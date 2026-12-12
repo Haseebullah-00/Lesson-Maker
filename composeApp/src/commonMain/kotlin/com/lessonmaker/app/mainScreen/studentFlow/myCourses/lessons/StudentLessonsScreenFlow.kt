@@ -54,6 +54,7 @@ import com.lessonmaker.app.theme.White
 import com.lessonmaker.app.theme.bgColor
 import com.lessonmaker.app.theme.fieldBorder
 import com.lessonmaker.app.theme.loginTabUnselectedTxtClr
+import com.lessonmaker.app.theme.red00
 import com.lessonmaker.app.theme.semiBold
 import lessonmaker.composeapp.generated.resources.Res
 import lessonmaker.composeapp.generated.resources.ic_empty_lessons
@@ -205,6 +206,14 @@ private fun StudentLessonCard(lesson: StudentMyCourseLessonData?, onClick: () ->
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(text = lesson?.lessonTitle?:"", color = bgColor, style = TextSize14().semiBold())
+            if(lesson?.studentName?:""!=""){
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = "Edited By: ${lesson?.studentName?:""}",
+                    color = red00,
+                    style = TextSize13().Regular()
+                )
+            }
             Spacer(Modifier.height(4.dp))
             Text(text = lesson?.createdAt.toDisplayDate(), color = loginTabUnselectedTxtClr, style = TextSize13().Regular())
         }

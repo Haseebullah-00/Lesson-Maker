@@ -650,17 +650,27 @@ fun Navigations(
         composable(DashboardSubScreen.ReviewEditRequestScreenFlow.BASE_ROUTE) { backStackEntry ->
             val requestId = backStackEntry.arguments
                 ?.getString(DashboardSubScreen.ReviewEditRequestScreenFlow.REQUEST_ID) ?: ""
-            val request = TeacherRequestsStore.findEditRequest(requestId)
+            val lessonId = backStackEntry.arguments
+                ?.getString(DashboardSubScreen.ReviewEditRequestScreenFlow.LESSON_ID) ?: ""
+            val studentId = backStackEntry.arguments
+                ?.getString(DashboardSubScreen.ReviewEditRequestScreenFlow.STUDENT_ID) ?: ""
+            val courseCode = backStackEntry.arguments
+                ?.getString(DashboardSubScreen.ReviewEditRequestScreenFlow.COURSE_CODE) ?: ""
+            val lessonTitle = backStackEntry.arguments
+                ?.getString(DashboardSubScreen.ReviewEditRequestScreenFlow.LESSON_TITLE) ?: ""
+
             dashboardViewModel.toolBarViewModel.updateToolBar(
                 showToolbar = true,
                 showBackImage = true,
                 showBackText = true,
                 backHeading = "Review Edit",
-                subHeading = request?.let { "${it.courseCode} · ${it.lessonTitle}" } ?: ""
+                subHeading = "${courseCode} · ${lessonTitle}"
             )
             dashboardViewModel.updateBottomNavigation(showBottomNavigation = false)
             ReviewEditRequestScreenFlow(
                 requestId = requestId,
+                lessonId = lessonId,
+                studentId = studentId,
                 dashboardViewModel = dashboardViewModel
             ) {
                 navController.clearBackIfAtDashBoard(

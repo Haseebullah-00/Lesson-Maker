@@ -63,6 +63,7 @@ import com.lessonmaker.app.theme.fieldHint
 import com.lessonmaker.app.theme.fieldText
 import com.lessonmaker.app.theme.greyE3
 import com.lessonmaker.app.theme.loginTabUnselectedTxtClr
+import com.lessonmaker.app.theme.red00
 import com.lessonmaker.app.theme.semiBold
 import lessonmaker.composeapp.generated.resources.Res
 import lessonmaker.composeapp.generated.resources.delete_ic_new
@@ -262,6 +263,14 @@ private fun LessonCard(
                 color = bgColor,
                 style = TextSize14().semiBold()
             )
+            if(lesson?.studentName?:""!=""){
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = "Edited By: ${lesson?.studentName?:""}",
+                    color = red00,
+                    style = TextSize13().Regular()
+                )
+            }
             Spacer(Modifier.height(4.dp))
             Text(
                 text = lesson?.createdAt.toDisplayDate(),

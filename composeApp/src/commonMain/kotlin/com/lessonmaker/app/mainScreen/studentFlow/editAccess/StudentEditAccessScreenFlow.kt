@@ -370,7 +370,7 @@ private fun RequestCard(req: EditRequestData?) {
 
         "Pending" -> "Sent to ${req?.teacherName ?: ""} · ${req?.requestAt.toDisplayDateWithTime() ?: ""}"
 
-        "Rejected" -> "Rejected by ${req?.teacherName ?: ""} · ${req?.requestAt.toDisplayDateWithTime() ?: ""}"
+        "Rejected" -> "Rejected by ${req?.teacherName ?: ""} · ${req?.reviewedAt.toDisplayDateWithTime() ?: ""}"
 
         else -> ""
     }

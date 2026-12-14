@@ -71,5 +71,37 @@ class AddColleaguesCoursesVM(
         }
     }
 
+
+    fun sendCourseRequest(
+        teacherId: Int,
+        courseId: Int,
+        courseOwnerTeacherId: Int,
+        callBack: () -> Unit = {}) {
+        viewModelScope.launch {
+            try {
+                commonLoading.apiCall = UiState.Loading
+
+                val response = apiService.getSendColleaguesCourseRequestApi(
+                    teacherId = teacherId,
+                    courseId = courseId,
+                    courseOwnerTeacherId=courseOwnerTeacherId
+                ).getOnlySuccess()
+
+                commonLoading.apiCall = UiState.Success(response!!)
+
+                if (response.status.checkForSuccess()) {
+                    commonLoading.alertMessage=response.message?:""
+                    callBack()
+                } else {
+                    commonLoading.alertMessage = response.message ?: ""
+                }
+            } catch (e: Exception) {
+                println("Add Address Catch Error ${e.message}")
+                e.printStackTrace()
+                commonLoading.alertMessage = e.message ?: "Network error occurred"
+            }
+        }
+    }
+
     interface ScreenInterface : ShareViewModelInterface
 }

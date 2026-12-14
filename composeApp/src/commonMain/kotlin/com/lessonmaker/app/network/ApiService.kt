@@ -17,6 +17,8 @@ import com.lessonmaker.app.models.student.lesson.lessonContent.StudentLessonCont
 import com.lessonmaker.app.models.teacher.AddLessonRequest
 import com.lessonmaker.app.models.teacher.TeacherMyCourseLessonApiResponse
 import com.lessonmaker.app.models.teacher.archivedCourses.TeacherArchivedCoursesApiResponse
+import com.lessonmaker.app.models.teacher.colleaguesCourse.ColleaguesCourseRequestsApiResponse
+import com.lessonmaker.app.models.teacher.colleaguesCourse.GetAllColleaguesApprovedCoursesApiResponse
 import com.lessonmaker.app.models.teacher.colleaguesCourse.GetAllColleaguesCoursesApiResponse
 import com.lessonmaker.app.models.teacher.editLessonRequests.EditLessonRequestsApiResponse
 
@@ -52,7 +54,7 @@ class ApiService(
 
     suspend fun dataCellLogin(email: String, password: String): ApiResult<CommonAPIResponse> {
         return safeApiCall(commonLoading = commonLoading) {
-            client.safePost(
+            client.safeGet(
                 urlString = NetworkUtils.BaseUrl.plus("AuthFlow/dataCellLogin"),
                 block = {
                     parameter("email", email)
@@ -79,7 +81,7 @@ class ApiService(
 
     suspend fun login(email: String, password: String,role: String): ApiResult<LoginAPIResponse> {
         return safeApiCall(commonLoading = commonLoading) {
-            client.safePost(
+            client.safeGet(
                 urlString = NetworkUtils.BaseUrl.plus("AuthFlow/Login"),
                 block = {
                     parameter("email", email)
@@ -117,13 +119,14 @@ class ApiService(
         }
     }
 
-    suspend fun getTeacherMyCoursesLessons(teacherId: Int,courseId: Int): ApiResult<TeacherMyCourseLessonApiResponse> {
+    suspend fun getTeacherMyCoursesLessons(teacherId: Int,courseId: Int,search: String): ApiResult<TeacherMyCourseLessonApiResponse> {
         return safeApiCall(commonLoading = commonLoading) {
             client.safeGet(
                 urlString = NetworkUtils.BaseUrl.plus("Teacher/getCourseLessons"),
                 block = {
                     parameter("teacherId", teacherId)
                     parameter("courseId",courseId)
+                    parameter("search",search)
 
 
                 }
@@ -277,8 +280,75 @@ class ApiService(
     suspend fun getAllColleaguesCoursesApi(teacherId: Int): ApiResult<GetAllColleaguesCoursesApiResponse> {
         return safeApiCall(commonLoading = commonLoading) {
             client.safeGet(
-                urlString = NetworkUtils.BaseUrl.plus("Teacher/colleaguesCourses"),
+                urlString = NetworkUtils.BaseUrl.plus("Teacher/getSameCourseTeachers"),
                 block = {
+                    parameter("teacherId", teacherId)
+
+
+                }
+            )
+        }
+    }
+
+    suspend fun getAllColleaguesApprovedCoursesApi(teacherId: Int): ApiResult<GetAllColleaguesApprovedCoursesApiResponse> {
+        return safeApiCall(commonLoading = commonLoading) {
+            client.safeGet(
+                urlString = NetworkUtils.BaseUrl.plus("Teacher/getApprovedColleagueCourses"),
+                block = {
+                    parameter("teacherId", teacherId)
+
+
+                }
+            )
+        }
+    }
+
+    suspend fun getColleaguesCourseRequestApi(teacherId: Int): ApiResult<ColleaguesCourseRequestsApiResponse> {
+        return safeApiCall(commonLoading = commonLoading) {
+            client.safeGet(
+                urlString = NetworkUtils.BaseUrl.plus("Teacher/getColleagueCourseRequests"),
+                block = {
+                    parameter("teacherId", teacherId)
+
+                }
+            )
+        }
+    }
+
+    suspend fun getSendColleaguesCourseRequestApi(teacherId: Int,courseId: Int,courseOwnerTeacherId: Int): ApiResult<CommonAPIResponse> {
+        return safeApiCall(commonLoading = commonLoading) {
+            client.safePost(
+                urlString = NetworkUtils.BaseUrl.plus("Teacher/sendColleagueCourseRequest"),
+                block = {
+                    parameter("teacherId", teacherId)
+                    parameter("courseId",courseId)
+                    parameter("courseOwnerTeacherId",courseOwnerTeacherId)
+
+                }
+            )
+        }
+    }
+
+    suspend fun getAcceptColleaguesCourseRequestApi(teacherId: Int,requestId: Int): ApiResult<CommonAPIResponse> {
+        return safeApiCall(commonLoading = commonLoading) {
+            client.safePost(
+                urlString = NetworkUtils.BaseUrl.plus("Teacher/acceptColleagueCourseRequest"),
+                block = {
+                    parameter("requestId",requestId)
+                    parameter("teacherId", teacherId)
+
+
+                }
+            )
+        }
+    }
+
+    suspend fun getRejectColleaguesCourseRequestApi(teacherId: Int,requestId: Int): ApiResult<CommonAPIResponse> {
+        return safeApiCall(commonLoading = commonLoading) {
+            client.safePost(
+                urlString = NetworkUtils.BaseUrl.plus("Teacher/rejectColleagueCourseRequest"),
+                block = {
+                    parameter("requestId",requestId)
                     parameter("teacherId", teacherId)
 
 

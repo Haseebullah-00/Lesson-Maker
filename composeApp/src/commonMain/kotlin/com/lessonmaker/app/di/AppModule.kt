@@ -20,6 +20,7 @@ import com.lessonmaker.app.mainScreen.teacherFlow.sideBar.allowAccess.AllowAcces
 import com.lessonmaker.app.mainScreen.teacherFlow.sideBar.allowedAccess.AllowedAccessVM
 import com.lessonmaker.app.mainScreen.teacherFlow.sideBar.archived.TeacherArchivedCoursesVM
 import com.lessonmaker.app.mainScreen.teacherFlow.sideBar.colleaguesCourses.addColleaguesCourses.AddColleaguesCoursesVM
+import com.lessonmaker.app.mainScreen.teacherFlow.sideBar.colleaguesCourses.ColleaguesCoursesVM
 import com.lessonmaker.app.mainScreen.teacherFlow.sideBar.notesApprovals.NotesApprovalsVM
 import com.lessonmaker.app.network.ApiService
 import com.lessonmaker.app.network.provideHttpClient
@@ -64,9 +65,11 @@ val appModule = module {
     viewModelOf(::StudentEditAccessVM)
     viewModelOf(::StudentEditCourseLessonVM)
     viewModelOf(::AddColleaguesCoursesVM)
+    viewModelOf(::ColleaguesCoursesVM)
     viewModelOf(::TeacherRequestsVM)
     viewModelOf(::NotesApprovalsVM)
     viewModelOf(::ReviewEditRequestVM)
+
 
 
     viewModelOf(::StudentMyCoursesVM)

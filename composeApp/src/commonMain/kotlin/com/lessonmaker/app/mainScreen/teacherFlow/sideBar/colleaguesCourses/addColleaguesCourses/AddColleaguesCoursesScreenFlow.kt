@@ -35,15 +35,7 @@ import lessonmaker.composeapp.generated.resources.ic_empty_courses
 import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.viewmodel.koinViewModel
 
-data class RequestableCourse(
-    val id: Int,
-    val code: String,
-    val department: String,
-    val title: String,
-    val instructor: String,
-    val lectureNotes: Int,
-    val requested: Boolean = false,
-)
+
 
 @Composable
 fun AddColleaguesCoursesScreenFlow(
@@ -55,12 +47,7 @@ fun AddColleaguesCoursesScreenFlow(
     val lazyListState = rememberLazyListState()
 
 
-//    val courses = remember {
-//        mutableStateListOf(
-//            RequestableCourse(1, "CS-101", "Computer Science", "Programming Fundamentals", "Dr. Munir", 14),
-//            RequestableCourse(2, "CS-102", "Computer Science", "Object Oriented Programming", "Mr. Ahmad", 8, requested = true),
-//        )
-//    }
+
 
     LaunchedEffect(Unit){
         addColleaguesCoursesVM.getAllColleagueCourses(teacherId = teacherId)
@@ -103,9 +90,24 @@ fun AddColleaguesCoursesScreenFlow(
                 ) {
 
                     items(courses?:emptyList()) { course ->
-//                        RequestCourseCard(course = course, onClick = {
-//                            dashboardRoutes.invoke(DashboardSubScreen.TeacherLessonScreenFlow.createRoute("${course?.courseId}",course?.courseCode?:"",course?.courseName?:""))
-//                        })
+                        if(course?.requestStatus?:""!="Approved"){
+                            RequestCourseCard(course = course, onRequest = {
+
+                                addColleaguesCoursesVM.sendCourseRequest(teacherId = teacherId,
+                                    courseId = course?.courseId?:0,
+                                    courseOwnerTeacherId = course?.teacherId?:0, callBack = {
+                                        addColleaguesCoursesVM.getAllColleagueCourses(teacherId = teacherId)
+                                    })
+//                            if(course?.lessonCount?:0>0){
+//
+//                            }
+//                            else{
+//                                dashboardViewModel.commonLoading.alertMessage="Teacher has not enough notes he give you"
+//                            }
+
+                            })
+                        }
+
                         Spacer(modifier = Modifier.height(15.dp))
 
                     }
@@ -119,85 +121,70 @@ fun AddColleaguesCoursesScreenFlow(
 
     }
 
-//    Column(Modifier.fillMaxSize().background(White)) {
-//        LazyColumn(
-//            modifier = Modifier.fillMaxWidth().weight(1f),
-//            contentPadding = PaddingValues(16.dp),
-//            verticalArrangement = Arrangement.spacedBy(12.dp)
-//        ) {
-//            items(courses, key = { it.id }) { c ->
-//                RequestCourseCard(c) {
-//
-//                    val i = courses.indexOfFirst { it.id == c.id }
-//                    if (i >= 0) courses[i] = c.copy(requested = true)
-//                }
-//            }
-//        }
-//    }
 }
 
-//@Composable
-//private fun RequestCourseCard(course: GetAllColleaguesCoursesData?, onRequest: () -> Unit) {
-//    Column(
-//        Modifier
-//            .fillMaxWidth()
-//            .background(White, RoundedCornerShape(12.dp))
-//            .border(BorderStroke(1.dp, fieldBorder), RoundedCornerShape(12.dp))
-//            .padding(14.dp),
-//        verticalArrangement = Arrangement.spacedBy(8.dp)
-//    ) {
-//        Row(
-//            Modifier.fillMaxWidth(),
-//            horizontalArrangement = Arrangement.SpaceBetween,
-//            verticalAlignment = Alignment.CenterVertically
-//        ) {
-//            Text(
-//                course?.courseCode?:"", color = fieldCursor, style = TextSize12().semiBold(),
-//                modifier = Modifier
-//                    .background(dataCellInfoBoxBg, RoundedCornerShape(6.dp))
-//                    .padding(horizontal = 8.dp, vertical = 3.dp)
-//            )
-//            //Text(c.department, color = grey94, style = TextSize12().Regular())
-//        }
-//
-//        Text(course?.courseName?:"", color = bgColor, style = TextSize14().bold())
-//        Text("Instructor: ${course?.teacherName?:""}", color = loginTabUnselectedTxtClr, style = TextSize12().Regular())
-//
-//        Row(verticalAlignment = Alignment.CenterVertically) {
-//            Image(
-//                painterResource(Res.drawable.book_ic), null,
-//                Modifier.size(14.dp),
-//                colorFilter = ColorFilter.tint(fieldIcon)
-//            )
-//            Spacer(Modifier.width(6.dp))
-//            Text("${course?.lessonCount?:""} Lecture Notes", color = loginTabUnselectedTxtClr, style = TextSize12().Regular())
-//        }
-//
-//        Spacer(Modifier.height(2.dp))
-//
-//        // Action button: Request / Request Sent
-//        val sent = c.requested
-//        Row(
-//            Modifier
-//                .fillMaxWidth()
-//                .height(40.dp)
-//                .background(if (sent) greyE3 else fieldCursor, RoundedCornerShape(8.dp))
-//                .then(if (sent) Modifier else Modifier.clickable { onRequest() }),
-//            horizontalArrangement = Arrangement.Center,
-//            verticalAlignment = Alignment.CenterVertically
-//        ) {
-//            Icon(
-//                imageVector = if (sent) Icons.Rounded.Check else Icons.AutoMirrored.Rounded.Send,
-//                contentDescription = null,
-//                modifier = Modifier.size(16.dp),
-//                tint = if (sent) loginTabUnselectedTxtClr else Color.White
-//            )
-//            Spacer(Modifier.width(6.dp))
-//            Text(
-//                text = if (sent) "Request Sent" else "Request Course Notes",
-//                color = if (sent) loginTabUnselectedTxtClr else Color.White,
-//                style = TextSize12().semiBold()
-//            )
-//        }
-//    }
-//}
+@Composable
+private fun RequestCourseCard(course: GetAllColleaguesCoursesData?, onRequest: () -> Unit) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .background(White, RoundedCornerShape(12.dp))
+            .border(BorderStroke(1.dp, fieldBorder), RoundedCornerShape(12.dp))
+            .padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                course?.courseCode?:"", color = fieldCursor, style = TextSize12().semiBold(),
+                modifier = Modifier
+                    .background(dataCellInfoBoxBg, RoundedCornerShape(6.dp))
+                    .padding(horizontal = 8.dp, vertical = 3.dp)
+            )
+            //Text(c.department, color = grey94, style = TextSize12().Regular())
+        }
+
+        Text(course?.courseName?:"", color = bgColor, style = TextSize14().bold())
+        Text("Instructor: ${course?.teacherName?:""}", color = loginTabUnselectedTxtClr, style = TextSize12().Regular())
+
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Image(
+                painterResource(Res.drawable.book_ic), null,
+                Modifier.size(14.dp),
+                colorFilter = ColorFilter.tint(fieldIcon)
+            )
+            Spacer(Modifier.width(6.dp))
+            Text("${course?.lessonCount?:""} Lecture Notes", color = loginTabUnselectedTxtClr, style = TextSize12().Regular())
+        }
+
+        Spacer(Modifier.height(2.dp))
+
+        // Action button: Request / Request Sent
+        val sent = course?.requestStatus=="Pending"
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .height(40.dp)
+                .background(if (sent) greyE3 else fieldCursor, RoundedCornerShape(8.dp))
+                .then(if (sent) Modifier else Modifier.clickable { onRequest() }),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = if (sent) Icons.Rounded.Check else Icons.AutoMirrored.Rounded.Send,
+                contentDescription = null,
+                modifier = Modifier.size(16.dp),
+                tint = if (sent) loginTabUnselectedTxtClr else Color.White
+            )
+            Spacer(Modifier.width(6.dp))
+            Text(
+                text = if (sent) "Request Sent" else "Request Course Notes",
+                color = if (sent) loginTabUnselectedTxtClr else Color.White,
+                style = TextSize12().semiBold()
+            )
+        }
+    }
+}

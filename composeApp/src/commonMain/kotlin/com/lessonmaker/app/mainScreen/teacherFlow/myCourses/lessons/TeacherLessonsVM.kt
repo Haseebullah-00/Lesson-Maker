@@ -33,7 +33,7 @@ class TeacherLessonsVM(
 
     val lessons: StateFlow<List<TeacherMyCourseLessonData>> = _lessons.asStateFlow()
 
-    fun getAllLessons(teacherId:Int,courseId: Int) {
+    fun getAllLessons(teacherId:Int,courseId: Int,search: String="") {
         if (isLoading) return
 
         viewModelScope.launch {
@@ -43,7 +43,8 @@ class TeacherLessonsVM(
             try {
                 val response = apiService
                     .getTeacherMyCoursesLessons(teacherId = teacherId,
-                        courseId = courseId)
+                        courseId = courseId,
+                        search = search)
                     .getOnlySuccess()
 
                 commonLoading.apiCall = UiState.Success(response!!)

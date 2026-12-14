@@ -13,6 +13,7 @@ import com.lessonmaker.app.extensionFunctions.checkForSuccess
 import com.lessonmaker.app.models.student.StudentCoursesData
 import com.lessonmaker.app.models.student.editAccess.EditCourseAccessData
 import com.lessonmaker.app.models.student.editAccess.EditRequestData
+import com.lessonmaker.app.models.teacher.colleaguesCourse.ColleaguesCourseRequestsData
 import com.lessonmaker.app.models.teacher.editLessonRequests.EditLessonRequestsData
 import com.lessonmaker.app.models.teacher.myCourses.TeacherCourseData
 import com.lessonmaker.app.network.ApiService
@@ -134,6 +135,123 @@ class TeacherRequestsVM(
             }
         }
     }
+
+
+    var isCourseRequestsLoading by mutableStateOf(false)
+        private set
+    var showCourseRequestsEmptyScreen by mutableStateOf(false)
+
+    private val _courseRequests = MutableStateFlow<List<ColleaguesCourseRequestsData>>(emptyList())
+
+    val courseRequests: StateFlow<List<ColleaguesCourseRequestsData>> = _courseRequests.asStateFlow()
+
+
+    fun getAllCourseRequests(teacherId: Int) {
+
+        if (isCourseRequestsLoading) return
+
+        viewModelScope.launch {
+
+            isCourseRequestsLoading = true
+            showCourseRequestsEmptyScreen = false
+
+            commonLoading.apiCall = UiState.Loading
+
+            try {
+
+                val response = apiService
+                    .getColleaguesCourseRequestApi(teacherId = teacherId)
+                    .getOnlySuccess()
+
+                commonLoading.apiCall = UiState.Success(response!!)
+
+                if (response.status.checkForSuccess()) {
+
+                    val courses = response.data ?: emptyList()
+
+                    _courseRequests.value = courses
+
+                    showCourseRequestsEmptyScreen = courses.isEmpty()
+
+                } else {
+
+                    _courseRequests.value = emptyList()
+                    showCourseRequestsEmptyScreen = true
+                }
+
+            } catch (e: Exception) {
+
+                _courseRequests.value = emptyList()
+                showCourseRequestsEmptyScreen = true
+
+                println("Course Requests Error: ${e.message}")
+                e.printStackTrace()
+
+            } finally {
+
+                isCourseRequestsLoading = false
+            }
+        }
+    }
+
+
+    fun acceptRequest(
+        teacherId: Int,
+        requestId: Int,
+        callBack: () -> Unit = {}) {
+        viewModelScope.launch {
+            try {
+                commonLoading.apiCall = UiState.Loading
+
+                val response = apiService.getAcceptColleaguesCourseRequestApi(
+                    teacherId = teacherId,
+                    requestId = requestId
+                ).getOnlySuccess()
+                commonLoading.apiCall = UiState.Success(response!!)
+
+                if (response.status.checkForSuccess()) {
+                    commonLoading.alertMessage=response.message?:""
+                    callBack()
+                } else {
+                    commonLoading.alertMessage = response.message ?: ""
+                }
+            } catch (e: Exception) {
+                println("Add Address Catch Error ${e.message}")
+                e.printStackTrace()
+                commonLoading.alertMessage = e.message ?: "Network error occurred"
+            }
+        }
+    }
+
+
+    fun rejectRequest(
+        teacherId: Int,
+        requestId: Int,
+        callBack: () -> Unit = {}) {
+        viewModelScope.launch {
+            try {
+                commonLoading.apiCall = UiState.Loading
+
+                val response = apiService.getRejectColleaguesCourseRequestApi(
+                    teacherId = teacherId,
+                    requestId = requestId
+                ).getOnlySuccess()
+                commonLoading.apiCall = UiState.Success(response!!)
+
+                if (response.status.checkForSuccess()) {
+                    commonLoading.alertMessage=response.message?:""
+                    callBack()
+                } else {
+                    commonLoading.alertMessage = response.message ?: ""
+                }
+            } catch (e: Exception) {
+                println("Add Address Catch Error ${e.message}")
+                e.printStackTrace()
+                commonLoading.alertMessage = e.message ?: "Network error occurred"
+            }
+        }
+    }
+
 
     interface ScreenInterface : ShareViewModelInterface
 }

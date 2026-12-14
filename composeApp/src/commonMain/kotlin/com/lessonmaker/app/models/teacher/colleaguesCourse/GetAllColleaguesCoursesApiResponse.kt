@@ -26,5 +26,12 @@ data class GetAllColleaguesCoursesData(
     val teacherName: String?=null,
     @SerialName("lessonCount")
     val lessonCount: Int?=0,
+    @SerialName("requestId")
+    val requestId: Int?=null,
+
+    @SerialName("requestStatus")
+    val requestStatus: String?=null,
+
+
 
     )

@@ -45,6 +45,7 @@ import com.lessonmaker.app.common.widgets.EmptyScreen
 import com.lessonmaker.app.mainScreen.DashboardViewModel
 
 import com.lessonmaker.app.mainScreen.teacherFlow.profile.InitialsAvatar
+import com.lessonmaker.app.models.teacher.colleaguesCourse.ColleaguesCourseRequestsData
 import com.lessonmaker.app.models.teacher.editLessonRequests.EditLessonRequestsData
 import com.lessonmaker.app.navigationControler.DashboardSubScreen
 import com.lessonmaker.app.theme.BackgorundColor
@@ -80,12 +81,13 @@ fun TeacherRequestsScreenFlow(
     val teacherId = dashboardViewModel.sharedPreferenceManager.getTeacher()?.id?:0
     LaunchedEffect(Unit){
         teacherRequestsVM.getAllEditRequests(teacherId = teacherId)
+        teacherRequestsVM.getAllCourseRequests(teacherId = teacherId)
     }
     val editRequests by teacherRequestsVM.editRequests.collectAsState()
 
 
-    val noteRequests = TeacherRequestsStore.noteRequests
-    //val editRequests = TeacherRequestsStore.editRequests
+    val noteRequests  by teacherRequestsVM.courseRequests.collectAsState()
+
 
     Column(
         modifier = Modifier
@@ -101,28 +103,61 @@ fun TeacherRequestsScreenFlow(
                 editsCount = editRequests.size,
                 onSelect = { selectedTab = it
                     teacherRequestsVM.getAllEditRequests(teacherId = teacherId)
+                    teacherRequestsVM.getAllCourseRequests(teacherId = teacherId)
                 }
             )
 
 
         if (selectedTab == 0) {
-            if (noteRequests.isEmpty()) {
-                EmptyRequestsText("No note requests")
-            }
-            LazyColumn(
-                modifier = Modifier,
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                items(noteRequests, key = { it.id }) { request ->
-                    NoteRequestCard(
-                        request = request,
-                        onReject = { TeacherRequestsStore.resolveNote(request.id) },
-                        onAccept = { TeacherRequestsStore.resolveNote(request.id) }
-                    )
-                }
+            Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
+                BaseListWithRefresh(
+                    viewModel = teacherRequestsVM,
+                    emptyView = {
+                        if (teacherRequestsVM.showCourseRequestsEmptyScreen) {
+                            EmptyScreen(
+                                emptyImage = Res.drawable.ic_empty_courses,
+                                message = "No Course Request  yet",
+                                subHeading = " Requests will appear here once your colleague send request.",
+                                showHomeButton = false,
+                                imgModifier = Modifier.size(128.dp)
+                            ) {
+                                dashboardRoutes.invoke(DashboardSubScreen.LaunchHomeScreenFlow.route)
+                            }
+                        }
+                    },
+                    refreshCall = {
+                        teacherRequestsVM.getAllCourseRequests(teacherId = teacherId)
+                    }
+                ) {
+                    LazyColumn(
+                        modifier = Modifier,
+                        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        items(noteRequests?:emptyList()) { request ->
+                            NoteRequestCard(
+                                request = request,
+                                onReject = {
+                                    teacherRequestsVM.rejectRequest(teacherId = teacherId,
+                                        requestId = request?.requestId?:0, callBack = {
+                                            teacherRequestsVM.getAllCourseRequests(teacherId = teacherId)
+                                        })
+                                },
+                                onAccept = {
+                                    teacherRequestsVM.acceptRequest(teacherId = teacherId,
+                                    requestId = request?.requestId?:0, callBack = {
+                                            teacherRequestsVM.getAllCourseRequests(teacherId = teacherId)
+                                    }) }
+                            )
+                        }
 
+
+                    }
+
+                }
             }
+
+
 
         } else {
             Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
@@ -182,7 +217,7 @@ fun TeacherRequestsScreenFlow(
     }
 }
 
-/* ---------------------------------------------------------------- tabs */
+
 
 @Composable
 private fun RequestTabSwitcher(
@@ -284,13 +319,13 @@ private fun RequestCardContainer(content: @Composable () -> Unit) {
 
 @Composable
 private fun NoteRequestCard(
-    request: NoteAccessRequest,
+    request: ColleaguesCourseRequestsData?,
     onReject: () -> Unit,
     onAccept: () -> Unit
 ) {
     RequestCardContainer {
         Text(
-            text = request.teacherName,
+            text = request?.requestingTeacherName?:"",
             color = bgColor,
             style = TextSize13().bold()
         )
@@ -302,7 +337,7 @@ private fun NoteRequestCard(
         )
         Spacer(Modifier.height(2.dp))
         Text(
-            text = request.courseTitle,
+            text = request?.courseName?:"",
             color = bgColor,
             style = TextSize14().bold()
         )

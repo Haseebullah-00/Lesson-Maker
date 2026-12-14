@@ -39,6 +39,7 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.lessonmaker.app.base.BaseListWithRefresh
+import com.lessonmaker.app.common.AppSearchField
 import com.lessonmaker.app.common.MainButtonNew
 import com.lessonmaker.app.common.dialogue.AlertMessageDialog
 import com.lessonmaker.app.common.extensionFunctions.toDisplayDate
@@ -76,6 +77,7 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.collections.emptyList
+import kotlin.text.toInt
 
 @Composable
 fun TeacherLessonScreenFlow(
@@ -109,7 +111,15 @@ fun TeacherLessonScreenFlow(
             .imePadding()
     ) {
         Spacer(modifier = Modifier.height(20.dp))
-        LessonSearchBar(query = query, onQueryChange = { query = it })
+        AppSearchField(
+            text = query,
+            onValueChange =
+                {
+                    query = it
+                    teacherLessonsVM.getAllLessons(teacherId = teacherId, courseId = courseId.toInt(), search = it)
+
+                },
+            hint = "Search lessons...")
         Spacer(modifier = Modifier.height(12.dp))
 
         Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
